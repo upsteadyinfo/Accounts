@@ -1,0 +1,15 @@
+{
+  "name": "My Accounts Book",
+  "short_name": "Accounts",
+  "description": "Billing, dispatch and money manager that works offline.",
+  "start_url": "./#dash",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9b1c31",
+  "theme_color": "#9b1c31",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
