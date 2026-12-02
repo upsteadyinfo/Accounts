@@ -11,10 +11,11 @@ window.ABSync = { kick: () => {}, signIn: () => {}, signOut: () => {} };
 const ready = () => AB.ready ? Promise.resolve() : new Promise(r => window.addEventListener('ab-ready', r, { once: true }));
 const msg = e => {
   const c = (e && e.code) || '';
-  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return 'Email or password is wrong.';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return 'Mobile number or password is wrong.';
+  if (/operation-not-allowed/.test(c)) return 'Sign-in is switched off in Firebase. Open Authentication → Sign-in method → Email/Password and turn it on (guide step 3d).';
   if (/too-many-requests/.test(c)) return 'Too many tries. Wait a few minutes and try again.';
   if (/network-request-failed|unavailable/.test(c)) return 'No internet right now. It will sync when you are back online.';
-  if (/permission-denied/.test(c)) return 'The database refused access. Check the Firestore rules (guide, step 3c).';
+  if (/permission-denied/.test(c)) return 'This mobile number is not allowed in the database rules yet. Add it to the rules (guide step 3c) and tap Sync now.';
   if (/resource-exhausted/.test(c)) return 'Free daily limit reached. Sync resumes tomorrow; entries are safe on this device.';
   return (e && e.message) || 'Unknown problem';
 };
@@ -44,7 +45,8 @@ async function boot() {
   const auth = Au.getAuth(app);
   try { await Au.setPersistence(auth, Au.indexedDBLocalPersistence); } catch (e) {}
   const db = F.getFirestore(app);
-  const col = () => F.collection(db, 'users', uid, 'rec');
+  // One shared book for everyone allowed in the database rules.
+  const col = () => F.collection(db, 'books', 'main', 'rec');
 
   // download: everything changed on the server since the last sync, then live updates
   function listen() {
@@ -92,7 +94,7 @@ async function boot() {
     if (unsub) { unsub(); unsub = null; }
     if (!u) { uid = null; email = ''; AB.status('out'); return; }
     uid = u.uid; email = u.email || '';
-    AB.newUser(uid);
+    AB.newUser('books/main');
     listen(); kick(true);
   });
   window.ABSync = {
