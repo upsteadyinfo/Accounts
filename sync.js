@@ -3,7 +3,6 @@
 // When there is internet, the outbox is uploaded, and changes made on your other
 // devices are downloaded within seconds. If the same entry was edited on two
 // devices, the newest edit wins.
-import { firebaseConfig } from './firebase-config.js';
 const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const AB = window.AB;
 let uid = null, email = '', unsub = null, timer = null, flushing = false, again = false, booted = false;
@@ -23,13 +22,20 @@ const msg = e => {
 async function boot() {
   if (booted) return;
   await ready();
+  let firebaseConfig;
+  try { ({ firebaseConfig } = await import('./firebase-config.js?v=' + Date.now())); }
+  catch (e) {
+    if (!navigator.onLine) { AB.status('offline', 'Sync starts when internet is available.'); window.addEventListener('online', boot, { once: true }); return; }
+    AB.status('cfg', 'firebase-config.js has a typo. Check that every value is inside "quotes", each line ends with a comma, and the first and last lines were not changed.'); return;
+  }
   if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) { AB.status('off'); return; }
+  if (!/^AIza/.test(firebaseConfig.apiKey)) { AB.status('cfg', 'The apiKey in firebase-config.js looks wrong. It should start with AIza. Copy it again from Firebase.'); return; }
   AB.status('wait');
   let A, Au, F;
   try {
     [A, Au, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   } catch (e) {
-    AB.status('offline', 'Sync starts when internet is available.');
+    AB.status(navigator.onLine ? 'cfg' : 'offline', navigator.onLine ? 'Could not load the sync library from gstatic.com. Check your internet or try again later.' : 'Sync starts when internet is available.');
     window.addEventListener('online', boot, { once: true });
     return;
   }

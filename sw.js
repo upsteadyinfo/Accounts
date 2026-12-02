@@ -1,7 +1,7 @@
 // Offline support.
 // - The app's own files: fetched fresh when online (so updates arrive at once), from the device when offline.
 // - The Firebase library (fixed version): kept on the device after the first download.
-const CACHE = 'accounts-book-v2';
+const CACHE = 'accounts-book-v3';
 const FILES = ['./', 'index.html', 'qr.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 const LIB = 'https://www.gstatic.com/firebasejs/';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -17,8 +17,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const cached = () => c.match(req, { ignoreSearch: true });
     try {
-      const r = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
-      if (r && r.ok) c.put(req, r.clone());
+      // 'no-cache' asks the server for the latest copy, so changes on GitHub show at once
+      const r = await Promise.race([fetch(url.href, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
+      if (r && r.ok) c.put(url.origin + url.pathname, r.clone());
       return r;
     } catch (err) { return (await cached()) || Response.error(); }
   }));
