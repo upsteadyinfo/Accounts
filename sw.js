@@ -1,8 +1,8 @@
 // Offline support.
 // - The app's own files: fetched fresh when online (so updates arrive at once), from the device when offline.
 // - The Firebase library (fixed version): kept on the device after the first download.
-const CACHE = 'accounts-book-v3';
-const FILES = ['./', 'index.html', 'qr.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
+const CACHE = 'accounts-book-v7';
+const FILES = ['./', 'index.html', 'qr.js', 'dmsans.woff', 'pdf.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 const LIB = 'https://www.gstatic.com/firebasejs/';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
